@@ -6,8 +6,7 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from datetime import datetime
-from resume_data import resume_data
-
+from backend.resume_data import resume_data
 # Load environment variables
 load_dotenv()
 
