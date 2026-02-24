@@ -11,6 +11,8 @@ const Chat = () => {
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
+    const API = import.meta.env.VITE_API_URL; // ✅ Added
+
     // ── Auto-scroll to the latest message ──────────────────────
     const bottomRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -22,14 +24,13 @@ const Chat = () => {
         const trimmed = input.trim();
         if (!trimmed || isLoading) return;
 
-        // BUG FIX: use functional updater to avoid stale closure on `messages`
         const userMessage: Message = { sender: "user", text: trimmed };
         setMessages((prev) => [...prev, userMessage]);
         setInput("");
         setIsLoading(true);
 
         try {
-            const response = await axios.post("http://127.0.0.1:8000/chat", {
+            const response = await axios.post(`${API}/chat`, {   // ✅ URL Updated
                 message: trimmed,
             });
 
@@ -39,7 +40,6 @@ const Chat = () => {
             };
             setMessages((prev) => [...prev, botMessage]);
         } catch (error) {
-            // BUG FIX: show error to user instead of silently logging
             const errorMessage: Message = {
                 sender: "bot",
                 text: "Sorry, I could not connect to the server. Please try again.",
@@ -51,7 +51,6 @@ const Chat = () => {
         }
     };
 
-    // ── Enter key support ───────────────────────────────────────
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
@@ -78,7 +77,6 @@ const Chat = () => {
                     </div>
                 ))}
 
-                {/* Typing indicator while waiting for bot response */}
                 {isLoading && (
                     <div className="bot-msg typing-indicator">
                         <span />
@@ -87,7 +85,6 @@ const Chat = () => {
                     </div>
                 )}
 
-                {/* Scroll anchor */}
                 <div ref={bottomRef} />
             </div>
 
